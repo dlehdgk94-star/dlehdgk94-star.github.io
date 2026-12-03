@@ -207,6 +207,7 @@
         .room-card-price-item { font-size: 11px; color: rgb(150,150,150); white-space: nowrap; }
         .room-card-price-item strong { font-size: 14px; font-weight: 700; color: rgb(28,28,28); }
         .room-price-notice { font-size: 11px; color: rgb(170,170,170); margin: 0; }
+        .room-price-krw-note { font-size: 11px; color: rgb(170,170,170); margin: 0; }
         .room-card-title-row .room-card-book { flex-shrink: 0; }
         @media (max-width: 768px) {
             .room-card-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -1462,12 +1463,9 @@
             document.getElementById('modalRoomPrice').innerHTML = (data.price || []).map(function(p, idx) {
                 var dayLabel = typeof t === 'function' ? t(dayKeys[idx] || '') : p[0];
                 var krwNum = numPrices[priceKeys[idx]];
-                // 원화 숫자 그대로, en/ja/zh 는 환산금액 병기 (객실카드와 동일)
-                var conv = '';
-                if (krwNum && typeof currentLang !== 'undefined' && currentLang !== 'ko' && typeof _convertPrice === 'function') {
-                    conv = '<span class="price-conv"> (~' + _convertPrice(krwNum, currentLang) + ')</span>';
-                }
-                return '<span class="modal-price-item">' + dayLabel + ' <strong>' + p[1] + '</strong>' + conv + '</span>';
+                // 언어와 무관하게 원화로만 표시, 외국어는 ₩ 표기 (객실카드와 동일)
+                var won = (typeof currentLang !== 'undefined' && currentLang !== 'ko') ? '₩' : '';
+                return '<span class="modal-price-item">' + dayLabel + ' <strong>' + won + p[1] + '</strong></span>';
             }).join('');
             document.getElementById('modalBookBtn').onclick = function() { closeRoomModal(); goToBookingDirect(roomId); };
 
@@ -1660,7 +1658,7 @@
             }
         })();
     </script>
-    <script src="translations.js?v=20261203"></script>
+    <script src="translations.js?v=20261203b"></script>
     <script src="js/location-modal.js?v=20261002"></script>
     <script>function toggleLangDropdown(e){e.stopPropagation();document.getElementById("langDropdown").classList.toggle("open");}function selectLang(el){var lang=el.dataset.code.toLowerCase();if(typeof setLanguage==='function'){setLanguage(lang);}else{document.getElementById("langCode").textContent=el.dataset.code;document.querySelectorAll(".lang-option").forEach(function(o){o.classList.remove("active");});el.classList.add("active");}document.getElementById("langDropdown").classList.remove("open");}document.addEventListener("click",function(){var d=document.getElementById("langDropdown");if(d)d.classList.remove("open");});</script>
     <script src="mobile-nav.js?v=20260922c"></script>

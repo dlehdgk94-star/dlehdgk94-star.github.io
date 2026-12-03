@@ -53,6 +53,7 @@ const translations = {
     "room.book_promo": "오늘 특가행사 예약하기",
     "rg.detail_btn": "객실 세부 정보 보기",
     "room.notice": "공휴일·성수기 요금 별도 적용",
+    "room.price_krw_note": "원화 표시 · 결제 시 달러로 청구",
     "room.price_note": "실제 청구 금액은 결제 시점 환율에 따라 달라질 수 있습니다",
     "room.amenities.basic": "65\"TV, 객실내부 공기청정기, 미니 냉장고, LG 천정형 에어컨",
     "room.amenities.pc": "65\"TV, 객실내부 공기청정기, 미니 냉장고, LG 천정형 에어컨, 최고사양 PC",
@@ -426,6 +427,7 @@ const translations = {
     "room.book_promo": "Book Today's Special",
     "rg.detail_btn": "Room Details",
     "room.notice": "Holiday & peak season rates apply separately",
+    "room.price_krw_note": "Prices in KRW · Charged in USD at checkout",
     "room.price_note": "The final charged amount may vary based on the exchange rate at checkout.",
     "room.amenities.basic": "65\" TV, In-room Air Purifier, Mini Fridge, LG Ceiling AC",
     "room.amenities.pc": "65\" TV, In-room Air Purifier, Mini Fridge, LG Ceiling AC, High-end PC",
@@ -792,6 +794,7 @@ const translations = {
     "room.book_promo": "本日の特価で予約",
     "rg.detail_btn": "客室詳細を見る",
     "room.notice": "祝日・繁忙期料金は別途適用",
+    "room.price_krw_note": "料金は韓国ウォン表示・お支払いは米ドルで決済",
     "room.price_note": "実際の請求金額はチェックアウト時の為替レートにより異なる場合があります。",
     "room.amenities.basic": "65インチTV、室内空気清浄機、ミニ冷蔵庫、LGシーリングエアコン",
     "room.amenities.pc": "65インチTV、室内空気清浄機、ミニ冷蔵庫、LGシーリングエアコン、ハイエンドPC",
@@ -1158,6 +1161,7 @@ const translations = {
     "room.book_promo": "今日特价预订",
     "rg.detail_btn": "查看客房详情",
     "room.notice": "节假日及旺季另行收费",
+    "room.price_krw_note": "价格以韩元显示 · 结账时以美元支付",
     "room.price_note": "实际收费金额可能因结账时的汇率而有所不同。",
     "room.amenities.basic": "65英寸电视、室内空气净化器、迷你冰箱、LG嵌入式空调",
     "room.amenities.pc": "65英寸电视、室内空气净化器、迷你冰箱、LG嵌入式空调、高端PC",
@@ -1581,7 +1585,9 @@ function setLanguage(lang) {
 }
 
 function _updateRoomPrices(lang) {
-  // 객실카드 요일별 요금: 원화 숫자는 그대로, en/ja/zh 는 환산금액 병기 — 예) 49,500 (~$36)
+  // 객실카드 요일별 요금: 언어와 무관하게 원화로만 표시 (환산금액 병기 안 함)
+  // 외국어: 금액 앞에 ₩ + "원화 표시 · 결제 시 달러 청구" 안내
+  var isKo = (lang === 'ko');
   document.querySelectorAll('.room-card').forEach(function(card) {
     var roomId = card.getAttribute('data-room-id');
     if (!roomId || !roomPrices[roomId]) return;
@@ -1592,22 +1598,24 @@ function _updateRoomPrices(lang) {
     items.forEach(function(item, idx) {
       if (idx >= dayKeys.length) return;
       var krw = prices[dayKeys[idx]];
-
       var strong = item.querySelector('strong');
-      if (strong) strong.textContent = krw.toLocaleString('ko-KR');
-
+      if (strong) strong.textContent = (isKo ? '' : '₩') + krw.toLocaleString('ko-KR');
       var convSpan = item.querySelector('.price-conv');
-      if (lang === 'ko') {
-        if (convSpan) convSpan.remove();
-      } else {
-        if (!convSpan) {
-          convSpan = document.createElement('span');
-          convSpan.className = 'price-conv';
-          item.appendChild(convSpan);
-        }
-        convSpan.textContent = ' (~' + _convertPrice(krw, lang) + ')';
-      }
+      if (convSpan) convSpan.remove();
     });
+
+    var wrap = card.querySelector('.room-card-price-wrap');
+    var krwNote = card.querySelector('.room-price-krw-note');
+    if (isKo) {
+      if (krwNote) krwNote.remove();
+    } else if (wrap) {
+      if (!krwNote) {
+        krwNote = document.createElement('p');
+        krwNote.className = 'room-price-krw-note';
+        wrap.appendChild(krwNote);
+      }
+      krwNote.textContent = t('room.price_krw_note');
+    }
 
     // 환율 안내 문구 제거
     var priceNote = card.querySelector('.room-price-note');
