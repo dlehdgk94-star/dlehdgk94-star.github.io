@@ -538,16 +538,18 @@
         .room-card-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 0; grid-column: 1; grid-row: 2; align-self: center; }
         .room-card-amenities { font-size: 12px; color: rgb(112,112,112); margin: 0; }
         .room-card-sub { font-size: 13px; color: rgb(112,112,112); margin: 0; white-space: nowrap; }
-        .room-card-price-wrap { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; }
+        /* 요금은 항상 이름·인원 줄 아래 한 줄: 요금 · 공휴일 안내 (안 들어가면 안내만 다음 줄) */
+        .room-card-price-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; flex-basis: 100%; min-width: 0; overflow: hidden; }
         .room-card-price { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
         .room-card-price-item { font-size: 11px; color: rgb(150,150,150); white-space: nowrap; }
-        .room-card-price-item strong { font-size: 14px; font-weight: 700; color: rgb(28,28,28); }
+        .room-card-price-item strong { font-size: 14px; font-weight: 700; color: rgb(73,73,73); }
         .room-price-notice { font-size: 11px; color: rgb(170,170,170); margin: 0; }
-        .room-price-krw-note { font-size: 11px; color: rgb(170,170,170); margin: 0; }
+        /* 구분점: 줄 맨 앞으로 내려가면 wrap 밖(왼쪽)으로 밀려 잘려서 안 보임 */
+        .room-price-notice::before { content: "·"; display: inline-block; width: 14px; margin-left: -14px; text-align: center; }
+        .room-price-krw-note { font-size: 11px; color: rgb(170,170,170); margin: 0; flex-basis: 100%; }
         .room-card-title-row .room-card-book { flex-shrink: 0; }
         @media (max-width: 768px) {
             .room-card-meta { flex-direction: column; align-items: flex-start; gap: 6px; }
-            .room-card-price-wrap { flex-basis: 100%; }
             .room-card-price { gap: 2px 10px; }
             .room-card-sub { white-space: normal; }
         }
@@ -721,7 +723,7 @@
             .modal-room-price{ flex-shrink:1; justify-content:flex-start; }
         }
         .modal-price-item{ font-size:13px; color:rgb(112,112,112); white-space:nowrap; font-family:'Barlow',sans-serif; }
-        .modal-price-item strong{ font-size:13px; font-weight:600; color:rgb(28,28,28); }
+        .modal-price-item strong{ font-size:13px; font-weight:600; color:rgb(73,73,73); }
         .modal-divider{ border:none; border-top:1px solid #dedede; margin:14px 0 16px; }
         .modal-amenity-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px 20px; align-items:start; }
         .modal-amenity-col-title{ font-size:16px; font-weight:700; color:rgb(28,28,28); display:flex; align-items:center; gap:6px; margin-bottom:10px; font-family:'Barlow',sans-serif; }
