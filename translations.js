@@ -1581,10 +1581,7 @@ function setLanguage(lang) {
 }
 
 function _updateRoomPrices(lang) {
-  // currency.js 가 로드된 페이지: 통화 단독 표시(원화 병기 제거).
-  var _hasCurrency = (typeof getCurrency === 'function' && typeof krwToUsd === 'function');
-  var _useUsd = _hasCurrency && getCurrency() === 'USD';
-
+  // 객실카드 요일별 요금: 원화 숫자는 그대로, en/ja/zh 는 환산금액 병기 — 예) 49,500 (~$36)
   document.querySelectorAll('.room-card').forEach(function(card) {
     var roomId = card.getAttribute('data-room-id');
     if (!roomId || !roomPrices[roomId]) return;
@@ -1596,29 +1593,19 @@ function _updateRoomPrices(lang) {
       if (idx >= dayKeys.length) return;
       var krw = prices[dayKeys[idx]];
 
-      if (_hasCurrency) {
-        // 통화 단독: <strong> 숫자 자체를 KRW(원 없음) / USD 로 교체, 병기 span 제거
-        var strong = item.querySelector('strong');
-        if (strong) {
-          strong.setAttribute('data-price-krw', krw);
-          strong.textContent = _useUsd ? ('$' + krwToUsd(krw).toFixed(2)) : krw.toLocaleString('ko-KR');
-        }
-        var cs = item.querySelector('.price-conv');
-        if (cs) cs.remove();
+      var strong = item.querySelector('strong');
+      if (strong) strong.textContent = krw.toLocaleString('ko-KR');
+
+      var convSpan = item.querySelector('.price-conv');
+      if (lang === 'ko') {
+        if (convSpan) convSpan.remove();
       } else {
-        // (currency.js 미로드 페이지) 기존 환산 병기 동작 유지
-        var convSpan = item.querySelector('.price-conv');
-        if (lang === 'ko') {
-          if (convSpan) convSpan.remove();
-        } else {
-          var conv = _convertPrice(krw, lang);
-          if (!convSpan) {
-            convSpan = document.createElement('span');
-            convSpan.className = 'price-conv';
-            item.appendChild(convSpan);
-          }
-          convSpan.textContent = ' (~' + conv + ')';
+        if (!convSpan) {
+          convSpan = document.createElement('span');
+          convSpan.className = 'price-conv';
+          item.appendChild(convSpan);
         }
+        convSpan.textContent = ' (~' + _convertPrice(krw, lang) + ')';
       }
     });
 
